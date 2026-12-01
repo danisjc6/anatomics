@@ -138,19 +138,43 @@ public class Parser {
         }
     }
 
-    // Implementacao parcial de <Comando>
+   
+    // <Comando>
     private void comando() {
 
-        if (check(TokenType.OSSO) ||
-            check(TokenType.NERVO)) {
+        switch (peek().getType()) {
 
-            declaracaoVariavel();
+            case OSSO, NERVO ->
+                declaracaoVariavel();
 
-        } else {
+            case ID -> {
+                consume(TokenType.ID);
+                comandoID();
+            }
 
-            throw error(
-                "Comando invalido ou ainda nao implementado"
-            );
+            case SE ->
+                comandoSe();
+
+            case CICLO ->
+                comandoCiclo();
+
+            case RETORNA ->
+                comandoRetorna();
+
+            case ROMPE ->
+                comandoRompe();
+
+            case SEGUE ->
+                comandoSegue();
+
+            case EXPRESSA ->
+                comandoExpressa();
+
+            case LBRACE ->
+                bloco();
+
+            default ->
+                throw error("Comando invalido");
         }
     }
 
@@ -162,7 +186,237 @@ public class Parser {
         consume(TokenType.ID);
 
         consume(TokenType.SEMICOLON);
+        
     }
+
+
+    // <ComandoID> ::= "=" <Expr> ";"
+    //              | "(" <ArgsOpt> ")" ";"
+    private void comandoID() {
+
+        if (match(TokenType.ASSIGN)) {
+
+            expr();
+
+            consume(TokenType.SEMICOLON);
+
+        } else if (match(TokenType.LPAREN)) {
+
+            argsOpt();
+
+            consume(TokenType.RPAREN);
+            consume(TokenType.SEMICOLON);
+
+        } else {
+
+            throw error(
+                "Esperado '=' ou '(' apos identificador"
+            );
+        }
+    }
+
+
+    // <Comando> ::= "se" "(" <Expr> ")"
+    //               <Bloco> <SenaoOpt>
+    private void comandoSe() {
+
+        consume(TokenType.SE);
+        consume(TokenType.LPAREN);
+
+        expr();
+
+        consume(TokenType.RPAREN);
+
+        bloco();
+
+        senaoOpt();
+    }
+
+    // <SenaoOpt> ::= "senao" <Bloco> | epsilon
+    private void senaoOpt() {
+
+        if (match(TokenType.SENAO)) {
+
+            bloco();
+        }
+    }
+
+
+    // <Comando> ::= "ciclo" "(" <Expr> ")" <Bloco>
+    private void comandoCiclo() {
+
+        consume(TokenType.CICLO);
+        consume(TokenType.LPAREN);
+
+        expr();
+
+        consume(TokenType.RPAREN);
+
+        bloco();
+    }
+
+
+    // <Comando> ::= "retorna" <RetornoOpt> ";"
+    private void comandoRetorna() {
+
+        consume(TokenType.RETORNA);
+
+        retornoOpt();
+
+        consume(TokenType.SEMICOLON);
+    }
+
+    // <RetornoOpt> ::= <Expr> | epsilon
+    private void retornoOpt() {
+
+        if (inicioExpressao()) {
+
+            expr();
+        }
+    }
+
+
+    // <Comando> ::= "rompe" ";"
+    private void comandoRompe() {
+
+        consume(TokenType.ROMPE);
+        consume(TokenType.SEMICOLON);
+    }
+
+    // <Comando> ::= "segue" ";"
+    private void comandoSegue() {
+
+        consume(TokenType.SEGUE);
+        consume(TokenType.SEMICOLON);
+    }
+
+
+    // <Comando> ::= "expressa" "(" <Imprimivel> ")" ";"
+    private void comandoExpressa() {
+
+        consume(TokenType.EXPRESSA);
+        consume(TokenType.LPAREN);
+
+        imprimivel();
+
+        consume(TokenType.RPAREN);
+        consume(TokenType.SEMICOLON);
+    }
+
+    // <Imprimivel> ::= "STRING" | <Expr>
+    private void imprimivel() {
+
+        if (match(TokenType.STRING)) {
+
+            return;
+        }
+
+        expr();
+    }
+
+
+    // <ArgsOpt> ::= <Args> | epsilon
+    private void argsOpt() {
+
+        if (inicioExpressao()) {
+
+            args();
+        }
+    }
+
+    // <Args> ::= <Expr> <ArgsResto>
+    private void args() {
+
+        expr();
+
+        argsResto();
+    }
+
+    // <ArgsResto> ::= "," <Expr> <ArgsResto> | epsilon
+    private void argsResto() {
+
+        while (match(TokenType.COMMA)) {
+
+            expr();
+        }
+    }
+
+
+    // FIRST(<Expr>)
+    private boolean inicioExpressao() {
+
+        return check(TokenType.NUM) ||
+               check(TokenType.CONTRAI) ||
+               check(TokenType.RELAXA) ||
+               check(TokenType.ID) ||
+               check(TokenType.LPAREN) ||
+               check(TokenType.MINUS);
+    }
+
+    // Implementacao temporaria de <Expr>
+    private void expr() {
+
+        unario();
+    }
+
+    // <Unario> ::= "-" <Unario> | <Fator>
+    private void unario() {
+
+        if (match(TokenType.MINUS)) {
+
+            unario();
+
+        } else {
+
+            fator();
+        }
+    }
+
+    // <Fator> ::= "NUM"
+    //           | "contrai"
+    //           | "relaxa"
+    //           | "ID" <FatorID>
+    //           | "(" <Expr> ")"
+    private void fator() {
+
+        if (match(
+                TokenType.NUM,
+                TokenType.CONTRAI,
+                TokenType.RELAXA)) {
+
+            return;
+        }
+
+        if (match(TokenType.ID)) {
+
+            fatorID();
+
+            return;
+        }
+
+        if (match(TokenType.LPAREN)) {
+
+            expr();
+
+            consume(TokenType.RPAREN);
+
+            return;
+        }
+
+        throw error("Esperada expressao");
+    }
+
+    // <FatorID> ::= "(" <ArgsOpt> ")" | epsilon
+    private void fatorID() {
+
+        if (match(TokenType.LPAREN)) {
+
+            argsOpt();
+
+            consume(TokenType.RPAREN);
+        }
+    }
+
 
     // ========================================
     // METODOS AUXILIARES
