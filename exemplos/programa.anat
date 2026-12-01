@@ -1,0 +1,18 @@
+// Primeiro programa do Anatomics
+
+orgao osso main() {
+
+    osso vertebras;
+    nervo resposta;
+
+    vertebras = 13 + 7;
+    resposta = vertebras >= 20;
+
+    se (resposta == contrai) {
+        expressa("Contagem correta");
+    } senao {
+        expressa("Contagem incorreta");
+    }
+
+    retorna 0;
+}

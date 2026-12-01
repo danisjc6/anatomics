@@ -1,0 +1,5 @@
+orgao osso main() {
+    osso vertebras;
+    vertebras = 10 @ 5;
+    retorna 0;
+}
