@@ -353,11 +353,100 @@ public class Parser {
                check(TokenType.MINUS);
     }
 
-    // Implementacao temporaria de <Expr>
+    
+    // <Expr> ::= <ExprArit> <ExprRelOpt>
     private void expr() {
 
-        unario();
+        exprArit();
+
+        exprRelOpt();
     }
+
+
+    // <ExprRelOpt> ::= <OpRel> <ExprArit> | epsilon
+    private void exprRelOpt() {
+
+        if (inicioOperadorRelacional()) {
+
+            opRel();
+
+            exprArit();
+        }
+    }
+
+    // <OpRel> ::= "==" | "!=" | ">"
+    //           | ">=" | "<" | "<="
+    private void opRel() {
+
+        if (match(
+                TokenType.EQUAL,
+                TokenType.NOT_EQUAL,
+                TokenType.GREATER,
+                TokenType.GREATER_EQUAL,
+                TokenType.LESS,
+                TokenType.LESS_EQUAL)) {
+
+            return;
+        }
+
+        throw error("Esperado operador relacional");
+    }
+
+    // FIRST(<OpRel>)
+    private boolean inicioOperadorRelacional() {
+
+        return check(TokenType.EQUAL) ||
+               check(TokenType.NOT_EQUAL) ||
+               check(TokenType.GREATER) ||
+               check(TokenType.GREATER_EQUAL) ||
+               check(TokenType.LESS) ||
+               check(TokenType.LESS_EQUAL);
+    }
+
+
+    // <ExprArit> ::= <Termo> <ExprAritResto>
+    private void exprArit() {
+
+        termo();
+
+        exprAritResto();
+    }
+
+    // <ExprAritResto> ::= "+" <Termo> <ExprAritResto>
+    //                  | "-" <Termo> <ExprAritResto>
+    //                  | epsilon
+    private void exprAritResto() {
+
+        while (match(
+                TokenType.PLUS,
+                TokenType.MINUS)) {
+
+            termo();
+        }
+    }
+
+
+    // <Termo> ::= <Unario> <TermoResto>
+    private void termo() {
+
+        unario();
+
+        termoResto();
+    }
+
+    // <TermoResto> ::= "*" <Unario> <TermoResto>
+    //               | "/" <Unario> <TermoResto>
+    //               | epsilon
+    private void termoResto() {
+
+        while (match(
+                TokenType.MULTIPLY,
+                TokenType.DIVIDE)) {
+
+            unario();
+        }
+    }
+
 
     // <Unario> ::= "-" <Unario> | <Fator>
     private void unario() {
