@@ -1,0 +1,72 @@
+
+// Anatomics - Programa de demonstracao
+// Contagem de estruturas osseas
+
+musculo saudacao() {
+    expressa("Bem-vindo ao Anatomics!");
+}
+
+musculo apresentar(osso quantidade) {
+    expressa("Quantidade de ossos:");
+    expressa(quantidade);
+}
+
+orgao osso obterQuantidade() {
+    retorna 10;
+}
+
+orgao osso calcular(osso a, osso b) {
+    retorna (a + b - 2) * 3 / 2;
+}
+
+orgao nervo verificar(osso quantidade) {
+    retorna quantidade >= 20;
+}
+
+orgao osso main() {
+
+    osso quantidade;
+    osso resultado;
+    nervo resposta;
+
+    saudacao();
+
+    quantidade = obterQuantidade();
+    resultado = calcular(quantidade, 5);
+
+    resposta = resultado == 19;
+    resposta = resultado != 0;
+    resposta = resultado > 5;
+    resposta = resultado >= 5;
+    resposta = resultado < 30;
+    resposta = resultado <= 30;
+
+    se (resposta == contrai) {
+        apresentar(resultado);
+    } senao {
+        resposta = relaxa;
+        expressa("Resultado invalido");
+    }
+
+    ciclo (quantidade > 0) {
+
+        quantidade = quantidade - 1;
+
+        se (quantidade == 5) {
+            segue;
+        }
+
+        se (quantidade == 2) {
+            rompe;
+        }
+
+        expressa(quantidade);
+    }
+
+    resposta = verificar(resultado);
+
+    expressa(100);
+    expressa(resposta);
+
+    retorna 0;
+}

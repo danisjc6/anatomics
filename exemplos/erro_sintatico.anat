@@ -1,0 +1,12 @@
+orgao osso main() {
+
+    osso vertebras;
+
+    vertebras = 20;
+
+    se (vertebras >= 10) {
+        expressa(vertebras)
+    }
+
+    retorna 0;
+}
