@@ -423,4 +423,18 @@ class LexerTest {
             tipos(source)
         );
     }
+
+    @Test
+    void deveIgnorarComentarioComQuebraDeLinhaWindows() {
+
+        assertEquals(
+            List.of(
+                TokenType.OSSO,
+                TokenType.ID,
+                TokenType.SEMICOLON,
+                TokenType.EOF
+            ),
+            tipos("// Comentario\r\nosso x;")
+        );
+    }
 }

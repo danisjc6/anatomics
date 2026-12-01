@@ -1,4 +1,3 @@
-
 package anatomics.lexer;
 
 import java.util.ArrayList;
@@ -211,6 +210,7 @@ public class Lexer {
         );
     }
 
+        
     // Ignora espacos e comentarios
     private void skipIgnored() {
 
@@ -218,15 +218,21 @@ public class Lexer {
 
             char c = peek();
 
+            // Espacos em branco
             if (Character.isWhitespace(c)) {
+
                 advance();
+
                 continue;
             }
 
             // Comentario de uma linha
             if (c == '/' && peekNext() == '/') {
 
-                while (!isAtEnd() && peek() != '\n') {
+                while (!isAtEnd() &&
+                       peek() != '\n' &&
+                       peek() != '\r') {
+
                     advance();
                 }
 
@@ -265,6 +271,7 @@ public class Lexer {
             break;
         }
     }
+
 
     // Consome um caractere
     private char advance() {
