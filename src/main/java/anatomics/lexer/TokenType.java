@@ -1,4 +1,3 @@
-
 package anatomics.lexer;
 
 public enum TokenType {
