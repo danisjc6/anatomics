@@ -1,0 +1,42 @@
+
+// Demonstracao da tabela de simbolos
+
+musculo apresentar(osso quantidade) {
+    expressa(quantidade);
+}
+
+orgao osso calcular(osso a, osso b) {
+    osso resultado;
+
+    resultado = a + b;
+
+    se (resultado > 10) {
+        nervo resposta;
+        resposta = contrai;
+        expressa(resposta);
+    } senao {
+        osso diferenca;
+        diferenca = 10 - resultado;
+        expressa(diferenca);
+    }
+
+    retorna resultado;
+}
+
+orgao osso main() {
+    osso quantidade;
+    nervo valido;
+
+    quantidade = calcular(5, 8);
+    valido = quantidade > 10;
+
+    ciclo (quantidade > 0) {
+        osso anterior;
+        anterior = quantidade;
+        quantidade = anterior - 1;
+    }
+
+    apresentar(quantidade);
+
+    retorna 0;
+}
