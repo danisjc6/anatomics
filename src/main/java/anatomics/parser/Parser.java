@@ -6,7 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import anatomics.ast.Parameter;
+import anatomics.ast.Program;
 import anatomics.ast.SourcePosition;
+import anatomics.ast.declaration.Declaration;
+import anatomics.ast.declaration.FunctionDeclaration;
+import anatomics.ast.declaration.ProcedureDeclaration;
 import anatomics.ast.expression.BinaryExpression;
 import anatomics.ast.expression.BooleanLiteral;
 import anatomics.ast.expression.CallExpression;
@@ -57,24 +62,28 @@ public Map<Block, Scope> getBlockScopes() {
 public Scope getScope(Block block) {
     return blockScopes.get(block);
 }
-    // Inicia a analise sintatica
-    public void parse() {
-        programa();
+    // Inicia a analise sintatica e retorna a AST
+    public Program parse() {
+        return programa();
     }
     // <Programa> ::= <ListaDecl> "EOF"
-    private void programa() {
-        listaDecl();
+    private Program programa() {
+        SourcePosition position = SourcePosition.from(peek());
+        List<Declaration> declarations = listaDecl();
         consume(TokenType.EOF);
+        return new Program(declarations, position);
     }
     // <ListaDecl> ::= <Decl> <ListaDecl> | epsilon
-    private void listaDecl() {
+    private List<Declaration> listaDecl() {
+        List<Declaration> declarations = new ArrayList<>();
         while (check(TokenType.ORGAO) ||
                check(TokenType.MUSCULO)) {
-            decl();
+            declarations.add(decl());
         }
+        return declarations;
     }
     // Declaracao de funcao ou procedimento
-    private void decl() {
+    private Declaration decl() {
         SymbolKind kind;
         DataType returnType;
         if (match(TokenType.ORGAO)) {
@@ -89,11 +98,17 @@ public Scope getScope(Block block) {
             );
         }
         Token identifier = consume(TokenType.ID);
+        SourcePosition position =
+            SourcePosition.from(identifier);
         consume(TokenType.LPAREN);
         symbolTable.enterScope(identifier.getLexeme());
         try {
-            List<DataType> parameterTypes = paramsOpt();
+            List<Parameter> parameters = paramsOpt();
             consume(TokenType.RPAREN);
+            List<DataType> parameterTypes = parameters
+                .stream()
+                .map(Parameter::type)
+                .toList();
             Symbol routine = new Symbol(
                 identifier.getLexeme(),
                 kind,
@@ -105,7 +120,22 @@ public Scope getScope(Block block) {
             if (!symbolTable.defineGlobal(routine)) {
                 duplicateDeclarations.add(routine);
             }
-            blocoPrincipal();
+            Block body = blocoPrincipal();
+            if (kind == SymbolKind.FUNCTION) {
+                return new FunctionDeclaration(
+                    returnType,
+                    identifier.getLexeme(),
+                    parameters,
+                    body,
+                    position
+                );
+            }
+            return new ProcedureDeclaration(
+                identifier.getLexeme(),
+                parameters,
+                body,
+                position
+            );
         } finally {
             symbolTable.exitScope();
         }
@@ -121,30 +151,29 @@ public Scope getScope(Block block) {
         throw error("Esperado tipo osso ou nervo");
     }
     // <ParamsOpt> ::= <Params> | epsilon
-    private List<DataType> paramsOpt() {
-        List<DataType> parameterTypes = new ArrayList<>();
+    private List<Parameter> paramsOpt() {
+        List<Parameter> parameters = new ArrayList<>();
         if (check(TokenType.OSSO) ||
             check(TokenType.NERVO)) {
-            params(parameterTypes);
+            params(parameters);
         }
-        return parameterTypes;
+        return parameters;
     }
     // <Params> ::= <Tipo> "ID" <ParamsResto>
-    private void params(List<DataType> parameterTypes) {
-        registrarParametro(parameterTypes);
-        paramsResto(parameterTypes);
+    private void params(List<Parameter> parameters) {
+        registrarParametro(parameters);
+        paramsResto(parameters);
     }
     // <ParamsResto> ::= "," <Tipo> "ID"
     //                  <ParamsResto> | epsilon
-    private void paramsResto(
-            List<DataType> parameterTypes) {
+    private void paramsResto(List<Parameter> parameters) {
         while (match(TokenType.COMMA)) {
-            registrarParametro(parameterTypes);
+            registrarParametro(parameters);
         }
     }
-    // Registra um parametro no escopo atual
-    private void registrarParametro(
-            List<DataType> parameterTypes) {
+    // Registra um parametro na tabela de simbolos
+    // e cria seu no correspondente na AST
+    private void registrarParametro(List<Parameter> parameters) {
         DataType type = tipo();
         Token identifier = consume(TokenType.ID);
         Symbol parameter = new Symbol(
@@ -157,7 +186,13 @@ public Scope getScope(Block block) {
         if (!symbolTable.define(parameter)) {
             duplicateDeclarations.add(parameter);
         }
-        parameterTypes.add(type);
+        parameters.add(
+            new Parameter(
+                type,
+                identifier.getLexeme(),
+                SourcePosition.from(identifier)
+            )
+        );
     }
     // Corpo principal de uma funcao ou procedimento
     private Block blocoPrincipal() {
