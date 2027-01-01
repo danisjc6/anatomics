@@ -1,6 +1,6 @@
 # Anatomics
 
-Compilador acadêmico para uma linguagem de programação com identidade inspirada na anatomia, desenvolvido em Java, utilizando análise léxica manual e análise sintática descendente recursiva baseada em uma gramática LL(1).
+Compilador acadêmico para uma linguagem de programação com identidade inspirada na anatomia, desenvolvido em Java, utilizando análise léxica manual e análise sintática descendente recursiva baseada em uma gramática LL(1), com construção automática de uma tabela de símbolos hierárquica.
 
 ## Sobre o projeto
 
@@ -40,6 +40,9 @@ O projeto foi desenvolvido individualmente.
 - Operadores aritméticos e relacionais.
 - Reconhecimento de comentários de linha e de bloco.
 - Identificação de erros léxicos e sintáticos com indicação de linha e coluna.
+
+- Construção automática da tabela de símbolos com tipos, categorias, escopos, posições e assinaturas.
+- Detecção de declarações duplicadas, sem rejeição semântica nesta etapa.
 
 ## Exemplo de código
 
@@ -105,6 +108,14 @@ Para analisar o programa completo de demonstração:
 java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/programa_completo.anat
 ```
 
+Para demonstrar a tabela de símbolos:
+
+```bash
+java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/tabela_simbolos.anat
+```
+
+O exemplo produz 131 tokens, 12 símbolos e 7 escopos.
+
 ## Tratamento de erros
 
 Exemplo de erro léxico:
@@ -152,6 +163,8 @@ A execução realizada em 01/12/2026 apresentou:
 - Taxa de aprovação: 100%.
 - Resultado: BUILD SUCCESS.
 
+A execução de 01/01/2027 confirmou 189 testes aprovados, sem falhas, erros ou testes ignorados (BUILD SUCCESS): 147 anteriores, 26 unitários da tabela de símbolos e 16 de integração.
+
 ## Arquitetura
 
 O processamento é dividido nas seguintes etapas:
@@ -169,6 +182,9 @@ Sequência de tokens
 Analisador sintático (Parser)
         |
         v
+Tabela de símbolos hierárquica
+        |
+        v
 Resultado da análise
 ```
 
@@ -182,10 +198,11 @@ O analisador sintático utiliza a técnica de descida recursiva, com decisões b
 - [Tabela preditiva LL(1)](docs/tabela-preditiva.md)
 - [Arquitetura do sistema](docs/arquitetura.md)
 - [Documentação dos testes](docs/testes.md)
+- [Tabela de símbolos](docs/tabela-simbolos.md)
 
 ## Escopo e limitações
 
-A versão atual contempla as fases de análise léxica e sintática de um compilador.
+A versão atual contempla as fases de análise léxica e sintática e a construção da tabela de símbolos. Declarações duplicadas são detectadas e apresentadas, mas ainda não provocam rejeição do programa.
 
 Não estão incluídas a análise semântica, a verificação de tipos, a construção de uma árvore sintática abstrata, a geração de código ou a execução das instruções da linguagem.
 

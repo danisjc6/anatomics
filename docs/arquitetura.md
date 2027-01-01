@@ -2,7 +2,7 @@
 
 ## 1. Visão geral
 
-O Anatomics é um projeto acadêmico individual desenvolvido em Java 21, com Maven e JUnit 5. Implementa o front-end léxico e sintático de uma linguagem de programação inspirada na anatomia. A interface é executada por linha de comando.
+O Anatomics é um projeto acadêmico individual desenvolvido em Java 21, com Maven e JUnit 5. Implementa o front-end léxico e sintático com tabela de símbolos de uma linguagem de programação inspirada na anatomia. A interface é executada por linha de comando.
 
 ```mermaid
 flowchart TD
@@ -10,7 +10,9 @@ flowchart TD
     B --> C[Lexer: reconhecimento de tokens]
     C --> D[Lista de tokens com EOF]
     D --> E[Parser: descida recursiva LL1]
-    E --> F[Resultado da análise]
+    E --> J[Tabela de símbolos]
+    J --> K[SymbolTablePrinter]
+    K --> F[Resultado da análise]
     B --> G[IOException]
     C --> H[LexicalException]
     E --> I[SyntaxException]
@@ -26,9 +28,16 @@ src/main/java/anatomics/
 │   ├── Token.java
 │   ├── TokenType.java
 │   └── LexicalException.java
-└── parser/
-    ├── Parser.java
-    └── SyntaxException.java
+├── parser/
+│   ├── Parser.java
+│   └── SyntaxException.java
+└── symbol/
+    ├── DataType.java
+    ├── SymbolKind.java
+    ├── Symbol.java
+    ├── Scope.java
+    ├── SymbolTable.java
+    └── SymbolTablePrinter.java
 ```
 
 | Classe | Responsabilidade |
@@ -38,8 +47,15 @@ src/main/java/anatomics/
 | Token | Armazenamento imutável do tipo, lexema, linha e coluna |
 | TokenType | Enumeração das 34 categorias léxicas |
 | LexicalException | Representação de falhas léxicas |
-| Parser | Reconhecimento da estrutura sintática por descida recursiva |
+| Parser | Reconhecimento sintático e construção da tabela de símbolos |
 | SyntaxException | Representação de falhas sintáticas associadas ao token encontrado |
+
+| DataType | Tipos internos OSSO, NERVO e VOID |
+| SymbolKind | Categorias dos identificadores |
+| Symbol | Dados imutáveis das declarações |
+| Scope | Símbolos locais e relações hierárquicas |
+| SymbolTable | Gerenciamento dos escopos e resolução de nomes |
+| SymbolTablePrinter | Exibição da tabela |
 
 ## 3. Relações entre componentes
 
@@ -47,6 +63,15 @@ src/main/java/anatomics/
 classDiagram
     Main ..> Lexer : cria
     Main ..> Parser : cria
+    Main ..> SymbolTablePrinter : utiliza
+    Parser *-- SymbolTable
+    SymbolTable *-- Scope : global
+    SymbolTable --> Scope : atual
+    Scope *-- Scope : filhos
+    Scope *-- Symbol
+    Symbol --> DataType
+    Symbol --> SymbolKind
+    SymbolTablePrinter ..> SymbolTable
     Main ..> LexicalException : trata
     Main ..> SyntaxException : trata
     Lexer ..> Token : produz
@@ -63,6 +88,8 @@ classDiagram
     }
     class Parser {
         +parse() void
+        +getSymbolTable() SymbolTable
+        +getDuplicateDeclarations() List~Symbol~
     }
     class Main {
         +main(String[] args) void
@@ -77,7 +104,7 @@ O Lexer percorre a entrada com um índice de posição e contadores de linha e c
 
 ## 5. Estratégia sintática
 
-O Parser utiliza descida recursiva preditiva. Cada um dos 27 não terminais da BNF possui um método correspondente. Repetições de listas e de operadores são implementadas com laços quando conveniente, evitando recursão desnecessária. A escolha de alternativas consulta um token de antecipação.
+O Parser utiliza descida recursiva preditiva. Os métodos de reconhecimento correspondem às produções da BNF, com métodos auxiliares para a construção da tabela de símbolos. Repetições de listas e de operadores são implementadas com laços quando conveniente, evitando recursão desnecessária. A escolha de alternativas consulta um token de antecipação.
 
 | Método auxiliar | Função |
 |---|---|
@@ -92,19 +119,27 @@ A hierarquia de métodos `expr`, `exprArit`, `termo`, `unario` e `fator` represe
 
 A propriedade LL(1) é analisada formalmente nos documentos de gramática, FIRST/FOLLOW e tabela preditiva; a implementação não consulta uma tabela preditiva em tempo de execução.
 
-## 6. Fluxo de execução e erros
+## 6. Construção da tabela de símbolos
+
+O Parser registra rotinas no escopo global, parâmetros e variáveis locais no escopo da rotina e declarações internas em escopos próprios. Os tipos dos parâmetros são armazenados em ordem. Cada escopo usa LinkedHashMap e mantém vínculos com seus ancestrais e filhos. A resolução consulta o escopo local e seus ancestrais; shadowing é permitido. Declarações duplicadas são armazenadas separadamente, preservando a primeira declaração. A saída dos escopos é protegida por try/finally.
+
+A tabela é exibida após sucesso sintático. A resolução disponível na estrutura ainda não é aplicada a todas as utilizações de identificadores no programa. Escopos de rotinas duplicadas podem ter nomes qualificados iguais; o diagnóstico de duplicidade será tratado na análise semântica.
+
+Veja [Tabela de símbolos](tabela-simbolos.md).
+
+## 7. Fluxo de execução e erros
 
 Main recebe um caminho de arquivo, lê seu conteúdo, executa o Lexer e exibe os tokens. Somente após sucesso léxico instancia o Parser. A análise termina no primeiro erro, sem recuperação sintática. Erros tratados são apresentados em stderr; sucesso retorna código 0 e falhas tratadas retornam 1. O EOF é exibido na listagem, mas excluído da contagem de tokens do código-fonte.
 
-## 7. Decisões e limitações
+## 8. Decisões e limitações
 
 - Implementação manual, sem geradores de analisadores.
 - Separação de responsabilidades entre análise léxica, sintática e interface.
 - Lista de tokens em memória, adequada ao escopo acadêmico.
 - Gramática com blocos delimitados por chaves e declarações de variáveis locais.
-- Sem análise semântica, tabela de símbolos, AST, geração de código ou execução das instruções.
+- Sem análise semântica completa, AST, geração de código ou execução das instruções.
 - A existência de `main`, compatibilidade de tipos, validade de retornos e uso de `rompe` e `segue` dentro de laços não são verificados semanticamente.
 
-## 8. Construção
+## 9. Construção
 
 O Maven configura Java Release 21 e gera `target/anatomics-1.0-SNAPSHOT.jar`, cujo manifesto aponta para `anatomics.Main`. O comando `mvn clean package` compila, testa e empacota a aplicação.
