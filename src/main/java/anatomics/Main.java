@@ -11,6 +11,8 @@ import anatomics.lexer.Token;
 import anatomics.lexer.TokenType;
 import anatomics.parser.Parser;
 import anatomics.parser.SyntaxException;
+import anatomics.symbol.Symbol;
+import anatomics.symbol.SymbolTablePrinter;
 
 public class Main {
 
@@ -78,14 +80,60 @@ public class Main {
                 "Analise sintatica concluida com sucesso!"
             );
 
+
+            // ========================================
+            // TABELA DE SIMBOLOS
+            // ========================================
+
+            System.out.println(
+                "\n[3] CONSTRUCAO DA TABELA DE SIMBOLOS"
+            );
+
+            SymbolTablePrinter.print(
+                parser.getSymbolTable()
+            );
+
+            if (!parser.getDuplicateDeclarations().isEmpty()) {
+
+                System.out.println(
+                    "\nDeclaracoes duplicadas detectadas:"
+                );
+
+                for (Symbol symbol :
+                        parser.getDuplicateDeclarations()) {
+
+                    System.out.printf(
+                        "  '%s' - linha %d, coluna %d%n",
+                        symbol.getName(),
+                        symbol.getLine(),
+                        symbol.getColumn()
+                    );
+                }
+
+                System.out.println(
+                    "Essas ocorrencias serao tratadas " +
+                    "na analise semantica."
+                );
+            }
+
+            System.out.println(
+                "\nTabela de simbolos construida!"
+            );
+
+
             // ========================================
             // RESULTADO FINAL
             // ========================================
 
             System.out.println("\n====================================");
-            System.out.println("RESULTADO: PROGRAMA VALIDO");
+            System.out.println(
+                "RESULTADO: PROGRAMA SINTATICAMENTE VALIDO"
+            );
             System.out.println(
                 "Nenhum erro lexico ou sintatico encontrado."
+            );
+            System.out.println(
+                "Analise semantica ainda nao implementada."
             );
             System.out.println("====================================");
 

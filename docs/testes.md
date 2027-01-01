@@ -14,9 +14,13 @@ Os testes automatizados utilizam JUnit Jupiter 5.11.4 e Maven Surefire 3.5.2. A 
 | ComandosTest | 38 | Atribuições, chamadas, condicionais, laços, retornos e impressão |
 | ExpressoesTest | 40 | Expressões aritméticas, relacionais, unárias e chamadas em expressões |
 | IntegracaoTest | 20 | Programas completos, arquivos de exemplo e entradas inválidas |
-| **Total** | **147** | |
+| SymbolTest | 6 | Dados dos símbolos e imutabilidade |
+| ScopeTest | 8 | Escopos, duplicidades e resolução |
+| SymbolTableTest | 12 | Gerenciamento hierárquico da tabela |
+| ParserSymbolTableTest | 16 | Integração do Parser com a tabela |
+| **Total** | **189** | |
 
-A distribuição segue as classes elaboradas durante o desenvolvimento; o log final fornecido confirma diretamente o total e as contagens de LexerTest e TokenTest.
+A distribuição de todas as classes foi confirmada pelo log de 01/01/2027.
 
 ## 3. Cobertura funcional
 
@@ -33,6 +37,9 @@ A distribuição segue as classes elaboradas durante o desenvolvimento; o log fi
 | Comentários e posição de tokens | LexerTest, IntegracaoTest |
 | Erros léxicos e sintáticos | Todas as suítes pertinentes |
 
+| Construção da tabela de símbolos | SymbolTest, ScopeTest, SymbolTableTest, ParserSymbolTableTest |
+| Assinaturas, shadowing, duplicidades e restauração de escopos | ParserSymbolTableTest |
+
 ## 4. Arquivos de integração
 
 | Arquivo | Resultado esperado |
@@ -41,6 +48,8 @@ A distribuição segue as classes elaboradas durante o desenvolvimento; o log fi
 | `exemplos/programa_completo.anat` | Aceitação de programa que reúne os requisitos |
 | `exemplos/erro_lexico.anat` | LexicalException por caractere inválido |
 | `exemplos/erro_sintatico.anat` | Lexer aceita; Parser rejeita ausência de ponto e vírgula |
+
+O exemplo `exemplos/tabela_simbolos.anat` foi validado manualmente: 131 tokens, 12 símbolos e 7 escopos.
 
 Os testes que leem esses arquivos devem ser executados a partir da raiz do projeto.
 
@@ -54,6 +63,8 @@ Durante a integração foi identificado que o reconhecimento de comentários de 
 mvn clean test
 mvn test -Dtest=LexerTest
 mvn test -Dtest=IntegracaoTest
+mvn test -Dtest=SymbolTest,ScopeTest,SymbolTableTest
+mvn test -Dtest=ParserSymbolTableTest
 mvn clean package
 ```
 
@@ -81,6 +92,15 @@ Finished at: 2026-12-01T17:40:56-03:00
 
 O tempo informado corresponde à execução Maven registrada, não a um benchmark de desempenho.
 
+### Atualização de 01/01/2027
+
+```text
+Tests run: 189, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Foram aprovados os 147 testes anteriores e os 42 novos (26 unitários e 16 de integração), totalizando 189 testes e 100% de aprovação. O log fornecido não inclui o tempo total nem o hash do commit desta execução.
+
 ## 8. Validação manual do JAR
 
 ```bash
@@ -95,4 +115,4 @@ O resultado esperado é código de saída 0 para entrada válida e 1 para falhas
 
 ## 9. Limitações da validação
 
-A taxa de aprovação não equivale a 100% de cobertura de linhas ou ramificações; não foi apresentada medição por ferramenta de cobertura. Os testes verificam reconhecimento léxico e sintático, não execução de programas, resultados aritméticos, compatibilidade de tipos ou outras propriedades semânticas. A ausência de conflitos LL(1) deve ser demonstrada separadamente pela análise formal da gramática.
+A taxa de aprovação não equivale a 100% de cobertura de linhas ou ramificações; não foi apresentada medição por ferramenta de cobertura. Os testes verificam reconhecimento léxico e sintático e construção da tabela de símbolos, não execução de programas, resultados aritméticos, compatibilidade de tipos ou outras propriedades semânticas. A ausência de conflitos LL(1) deve ser demonstrada separadamente pela análise formal da gramática.

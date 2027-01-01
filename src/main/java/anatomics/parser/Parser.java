@@ -1,19 +1,41 @@
-
 package anatomics.parser;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import anatomics.lexer.Token;
 import anatomics.lexer.TokenType;
+import anatomics.symbol.DataType;
+import anatomics.symbol.Symbol;
+import anatomics.symbol.SymbolKind;
+import anatomics.symbol.SymbolTable;
 
 public class Parser {
 
     private final List<Token> tokens;
-    private int current = 0;
+private int current = 0;
 
-    public Parser(List<Token> tokens) {
-        this.tokens = tokens;
-    }
+private final SymbolTable symbolTable;
+
+private final List<Symbol> duplicateDeclarations =
+    new ArrayList<>();
+
+public Parser(List<Token> tokens) {
+
+    this.tokens = tokens;
+    this.symbolTable = new SymbolTable();
+}
+
+public SymbolTable getSymbolTable() {
+
+    return symbolTable;
+}
+
+public List<Symbol> getDuplicateDeclarations() {
+
+    return List.copyOf(duplicateDeclarations);
+}
+
 
     // Inicia a analise sintatica
     public void parse() {
@@ -38,34 +60,22 @@ public class Parser {
         }
     }
 
+    
     // Declaracao de funcao ou procedimento
     private void decl() {
 
+        SymbolKind kind;
+        DataType returnType;
+
         if (match(TokenType.ORGAO)) {
 
-            // Declaracao de funcao
-            tipo();
-
-            consume(TokenType.ID);
-            consume(TokenType.LPAREN);
-
-            paramsOpt();
-
-            consume(TokenType.RPAREN);
-
-            bloco();
+            kind = SymbolKind.FUNCTION;
+            returnType = tipo();
 
         } else if (match(TokenType.MUSCULO)) {
 
-            // Declaracao de procedimento
-            consume(TokenType.ID);
-            consume(TokenType.LPAREN);
-
-            paramsOpt();
-
-            consume(TokenType.RPAREN);
-
-            bloco();
+            kind = SymbolKind.PROCEDURE;
+            returnType = DataType.VOID;
 
         } else {
 
@@ -73,59 +83,144 @@ public class Parser {
                 "Esperada declaracao de orgao ou musculo"
             );
         }
+
+        Token identifier = consume(TokenType.ID);
+
+        consume(TokenType.LPAREN);
+
+        symbolTable.enterScope(identifier.getLexeme());
+
+        try {
+
+            List<DataType> parameterTypes = paramsOpt();
+
+            consume(TokenType.RPAREN);
+
+            Symbol routine = new Symbol(
+                identifier.getLexeme(),
+                kind,
+                returnType,
+                identifier.getLine(),
+                identifier.getColumn(),
+                parameterTypes
+            );
+
+            if (!symbolTable.defineGlobal(routine)) {
+
+                duplicateDeclarations.add(routine);
+            }
+
+            blocoPrincipal();
+
+        } finally {
+
+            symbolTable.exitScope();
+        }
     }
 
     // <Tipo> ::= "osso" | "nervo"
-    private void tipo() {
+    private DataType tipo() {
 
-        if (match(TokenType.OSSO, TokenType.NERVO)) {
-            return;
+        if (match(TokenType.OSSO)) {
+
+            return DataType.OSSO;
+        }
+
+        if (match(TokenType.NERVO)) {
+
+            return DataType.NERVO;
         }
 
         throw error("Esperado tipo osso ou nervo");
     }
 
     // <ParamsOpt> ::= <Params> | epsilon
-    private void paramsOpt() {
+    private List<DataType> paramsOpt() {
+
+        List<DataType> parameterTypes = new ArrayList<>();
 
         if (check(TokenType.OSSO) ||
             check(TokenType.NERVO)) {
 
-            params();
+            params(parameterTypes);
         }
+
+        return parameterTypes;
     }
 
     // <Params> ::= <Tipo> "ID" <ParamsResto>
-    private void params() {
+    private void params(List<DataType> parameterTypes) {
 
-        tipo();
+        registrarParametro(parameterTypes);
 
-        consume(TokenType.ID);
-
-        paramsResto();
+        paramsResto(parameterTypes);
     }
 
     // <ParamsResto> ::= "," <Tipo> "ID"
     //                  <ParamsResto> | epsilon
-    private void paramsResto() {
+    private void paramsResto(
+            List<DataType> parameterTypes) {
 
         while (match(TokenType.COMMA)) {
 
-            tipo();
-
-            consume(TokenType.ID);
+            registrarParametro(parameterTypes);
         }
     }
 
-    // <Bloco> ::= "{" <ListaComandos> "}"
+    // Registra um parametro no escopo atual
+    private void registrarParametro(
+            List<DataType> parameterTypes) {
+
+        DataType type = tipo();
+
+        Token identifier = consume(TokenType.ID);
+
+        Symbol parameter = new Symbol(
+            identifier.getLexeme(),
+            SymbolKind.PARAMETER,
+            type,
+            identifier.getLine(),
+            identifier.getColumn()
+        );
+
+        if (!symbolTable.define(parameter)) {
+
+            duplicateDeclarations.add(parameter);
+        }
+
+        parameterTypes.add(type);
+    }
+
+    
+// Corpo principal de uma funcao ou procedimento
+private void blocoPrincipal() {
+
+    consume(TokenType.LBRACE);
+
+    listaComandos();
+
+    consume(TokenType.RBRACE);
+}
+
+    // Bloco interno com escopo proprio
     private void bloco() {
 
         consume(TokenType.LBRACE);
 
-        listaComandos();
+        symbolTable.enterBlock();
 
-        consume(TokenType.RBRACE);
+        try {
+
+            listaComandos();
+
+            consume(TokenType.RBRACE);
+
+        } finally {
+
+            symbolTable.exitScope();
+        }
     }
+
 
     // <ListaComandos> ::= <Comando>
     //                    <ListaComandos> | epsilon
@@ -179,16 +274,28 @@ public class Parser {
     }
 
     // <Comando> ::= <Tipo> "ID" ";"
+    
     private void declaracaoVariavel() {
 
-        tipo();
+        DataType type = tipo();
 
-        consume(TokenType.ID);
+        Token identifier = consume(TokenType.ID);
 
         consume(TokenType.SEMICOLON);
-        
-    }
 
+        Symbol variable = new Symbol(
+            identifier.getLexeme(),
+            SymbolKind.VARIABLE,
+            type,
+            identifier.getLine(),
+            identifier.getColumn()
+        );
+
+        if (!symbolTable.define(variable)) {
+
+            duplicateDeclarations.add(variable);
+        }
+    }
 
     // <ComandoID> ::= "=" <Expr> ";"
     //              | "(" <ArgsOpt> ")" ";"
@@ -313,7 +420,6 @@ public class Parser {
 
         expr();
     }
-
 
     // <ArgsOpt> ::= <Args> | epsilon
     private void argsOpt() {
