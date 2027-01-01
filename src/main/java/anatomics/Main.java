@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import anatomics.ast.AstPrinter;
+import anatomics.ast.Program;
 import anatomics.lexer.Lexer;
 import anatomics.lexer.LexicalException;
 import anatomics.lexer.Token;
@@ -74,7 +76,7 @@ public class Main {
 
             Parser parser = new Parser(tokens);
 
-            parser.parse();
+            Program program = parser.parse();
 
             System.out.println(
                 "Analise sintatica concluida com sucesso!"
@@ -120,6 +122,15 @@ public class Main {
                 "\nTabela de simbolos construida!"
             );
 
+            System.out.println(
+                "\n[4] ARVORE SINTATICA ABSTRATA (AST)\n"
+            );
+
+            AstPrinter.print(program);
+
+            System.out.println(
+                "\nArvore sintatica abstrata construida com sucesso!"
+            );
 
             // ========================================
             // RESULTADO FINAL

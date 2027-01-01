@@ -1,0 +1,39 @@
+
+// Demonstracao da Arvore Sintatica Abstrata
+
+musculo apresentar(osso quantidade) {
+    expressa("Quantidade de vertebras:");
+    expressa(quantidade);
+}
+
+orgao osso calcular(osso a, osso b) {
+    retorna a + b * 2;
+}
+
+orgao osso main() {
+    osso resultado;
+    nervo valido;
+
+    resultado = calcular(10, 5);
+    valido = resultado >= 20;
+
+    se (valido) {
+        apresentar(resultado);
+    } senao {
+        expressa("Resultado invalido");
+    }
+
+    ciclo (resultado > 0) {
+        resultado = resultado - 1;
+
+        se (resultado == 5) {
+            segue;
+        }
+
+        se (resultado == 2) {
+            rompe;
+        }
+    }
+
+    retorna 0;
+}
