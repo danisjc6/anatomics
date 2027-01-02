@@ -22,7 +22,7 @@ public class Main {
 
         System.out.println("====================================");
         System.out.println("        COMPILADOR ANATOMICS");
-        System.out.println("             Versao 1.0");
+        System.out.println("             Versao 1.2.0");
         System.out.println("====================================");
 
         if (args.length != 1) {
