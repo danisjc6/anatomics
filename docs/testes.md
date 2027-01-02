@@ -92,23 +92,73 @@ Finished at: 2026-12-01T17:40:56-03:00
 
 O tempo informado corresponde à execução Maven registrada, não a um benchmark de desempenho.
 
-### Atualização de 01/01/2027
 
-```text
-Tests run: 189, Failures: 0, Errors: 0, Skipped: 0
-BUILD SUCCESS
-```
+## Testes da Árvore Sintática Abstrata
 
-Foram aprovados os 147 testes anteriores e os 42 novos (26 unitários e 16 de integração), totalizando 189 testes e 100% de aprovação. O log fornecido não inclui o tempo total nem o hash do commit desta execução.
+A implementação da AST ampliou a suíte de testes
+unitários e de integração do Anatomics.
+
+### Distribuição dos novos testes
+
+| Classe de teste | Testes |
+|---|---:|
+| SourcePositionTest | 9 |
+| ExpressionTest | 20 |
+| StatementTest | 18 |
+| DeclarationTest | 14 |
+| ProgramTest | 7 |
+| AstPrinterTest | 12 |
+| ParserAstTest | 40 |
+| Total | 120 |
+
+### Evolução da suíte
+
+| Fase | Testes |
+|---|---:|
+| Analisadores léxico e sintático | 147 |
+| Tabela de símbolos | 189 |
+| Estrutura da AST | 257 |
+| Integração inicial da AST | 258 |
+| AstPrinter | 270 |
+| Integração e regressão da AST | 309 |
+
+### Validação dos programas inválidos
+
+| Arquivo | Resultado |
+|---|---|
+| erro_lexico.anat | Erro léxico corretamente identificado |
+| erro_sintatico.anat | Erro sintático corretamente identificado |
+
+O analisador léxico identificou o caractere inválido
+@ na linha 3, coluna 20.
+
+O analisador sintático identificou a ausência do ponto
+e vírgula ao encontrar a chave de fechamento na linha 9,
+coluna 5.
+
+Os dois programas foram corretamente rejeitados.
+
+### Escopo da validação
+
+Os testes verificam a construção sintática da AST,
+a integração com a tabela de símbolos, a representação
+textual e a preservação das funcionalidades anteriores.
+
+A validação semântica será contemplada em uma etapa
+posterior do desenvolvimento.
+
+A quantidade de testes não representa uma medida
+percentual de cobertura de código.
+
 
 ## 8. Validação manual do JAR
 
 ```bash
 mvn clean package
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/programa_completo.anat
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/erro_lexico.anat
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/erro_sintatico.anat
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/inexistente.anat
+java -jar target/anatomics-1.2.0.jar exemplos/programa_completo.anat
+java -jar target/anatomics-1.2.0.jar exemplos/erro_lexico.anat
+java -jar target/anatomics-1.2.0.jar exemplos/erro_sintatico.anat
+java -jar target/anatomics-1.2.0.jar exemplos/inexistente.anat
 ```
 
 O resultado esperado é código de saída 0 para entrada válida e 1 para falhas tratadas. O funcionamento do executável foi confirmado pela desenvolvedora; não foram fornecidos logs individuais de todos os comandos manuais.

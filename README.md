@@ -44,6 +44,21 @@ O projeto foi desenvolvido individualmente.
 - Construção automática da tabela de símbolos com tipos, categorias, escopos, posições e assinaturas.
 - Detecção de declarações duplicadas, sem rejeição semântica nesta etapa.
 
+### Árvore Sintática Abstrata (AST)
+
+- Construção automática da AST durante a análise sintática.
+- Representação de funções, procedimentos e parâmetros.
+- Representação de expressões aritméticas e relacionais.
+- Preservação da precedência e associatividade.
+- Representação de atribuições e chamadas de rotinas.
+- Representação de estruturas condicionais e de repetição.
+- Representação de comandos de retorno, desvio e impressão.
+- Preservação das posições no código-fonte.
+- Associação dos blocos aos escopos da tabela de símbolos.
+- Visualização textual por meio do AstPrinter.
+- Testes unitários e de integração.
+
+
 ## Exemplo de código
 
 ```c
@@ -99,35 +114,51 @@ O executável será gerado na pasta `target`.
 Para analisar um programa:
 
 ```bash
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/programa.anat
+java -jar target/anatomics-1.2.0.jar exemplos/programa.anat
 ```
 
 Para analisar o programa completo de demonstração:
 
 ```bash
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/programa_completo.anat
+java -jar target/anatomics-1.2.0.jar exemplos/programa_completo.anat
 ```
 
 Para demonstrar a tabela de símbolos:
 
 ```bash
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/tabela_simbolos.anat
+java -jar target/anatomics-1.2.0.jar exemplos/tabela_simbolos.anat
 ```
 
 O exemplo produz 131 tokens, 12 símbolos e 7 escopos.
+
+
+### Demonstração da AST
+
+```bash
+java -jar target/anatomics-1.2.0.jar exemplos/ast.anat
+```
+
+O compilador apresenta:
+
+1. Análise léxica.
+2. Análise sintática.
+3. Tabela de símbolos.
+4. Árvore Sintática Abstrata.
+5. Resultado da validação sintática.
+
 
 ## Tratamento de erros
 
 Exemplo de erro léxico:
 
 ```bash
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/erro_lexico.anat
+java -jar target/anatomics-1.2.0.jar exemplos/erro_lexico.anat
 ```
 
 Exemplo de erro sintático:
 
 ```bash
-java -jar target/anatomics-1.0-SNAPSHOT.jar exemplos/erro_sintatico.anat
+java -jar target/anatomics-1.2.0.jar exemplos/erro_sintatico.anat
 ```
 
 O sistema retorna código de saída `0` quando a análise é concluída com sucesso e `1` quando ocorre uma falha tratada.
@@ -199,6 +230,10 @@ O analisador sintático utiliza a técnica de descida recursiva, com decisões b
 - [Arquitetura do sistema](docs/arquitetura.md)
 - [Documentação dos testes](docs/testes.md)
 - [Tabela de símbolos](docs/tabela-simbolos.md)
+- [Árvore Sintática Abstrata](docs/ast.md):
+  arquitetura, diagramas UML, construção dos nós,
+  integração com o Parser e tabela de símbolos.
+
 
 ## Escopo e limitações
 
