@@ -127,6 +127,64 @@ A tabela é exibida após sucesso sintático. A resolução disponível na estru
 
 Veja [Tabela de símbolos](tabela-simbolos.md).
 
+
+## Arquitetura com Árvore Sintática Abstrata
+
+A arquitetura do Anatomics foi ampliada para incorporar
+a construção da Árvore Sintática Abstrata durante
+a análise sintática.
+
+```mermaid
+flowchart TD
+    A["Código-fonte .anat"] --> B["Lexer"]
+    B --> C["Lista de tokens"]
+    C --> D["Parser LL(1)"]
+
+    D --> E["Árvore Sintática Abstrata"]
+    D --> F["Tabela de símbolos"]
+
+    E --> G["AstPrinter"]
+    F --> H["SymbolTablePrinter"]
+
+    E -.-> I["Analisador semântico"]
+    F -.-> I
+
+    I -.-> J["Representação intermediária"]
+    J -.-> K["Otimização"]
+    K -.-> L["Geração de código"]
+
+    classDef implemented fill:#dcebdd,stroke:#507b58,color:#233d29
+    classDef planned fill:#eeeeee,stroke:#999999,color:#555555,stroke-dasharray:5 5
+
+    class A,B,C,D,E,F,G,H implemented
+    class I,J,K,L planned
+```
+
+Os componentes representados por linhas tracejadas
+correspondem às etapas futuras do compilador.
+
+### Responsabilidades dos componentes
+
+| Componente | Responsabilidade |
+|---|---|
+| Lexer | Reconhecer os tokens |
+| Parser | Reconhecer a gramática e construir a AST |
+| SymbolTable | Gerenciar símbolos e escopos |
+| Program | Representar a raiz da AST |
+| AstPrinter | Visualizar a estrutura sintática |
+| SymbolTablePrinter | Visualizar símbolos e escopos |
+| Analisador semântico | Componente futuro |
+| Representação intermediária | Componente futuro |
+| Otimizador | Componente futuro, conforme necessidade |
+| Gerador de código | Componente futuro |
+
+A construção da AST e da tabela de símbolos ocorre
+simultaneamente durante a análise sintática.
+
+A documentação detalhada está disponível em
+[Árvore Sintática Abstrata](ast.md).
+
+
 ## 7. Fluxo de execução e erros
 
 Main recebe um caminho de arquivo, lê seu conteúdo, executa o Lexer e exibe os tokens. Somente após sucesso léxico instancia o Parser. A análise termina no primeiro erro, sem recuperação sintática. Erros tratados são apresentados em stderr; sucesso retorna código 0 e falhas tratadas retornam 1. O EOF é exibido na listagem, mas excluído da contagem de tokens do código-fonte.
@@ -142,4 +200,4 @@ Main recebe um caminho de arquivo, lê seu conteúdo, executa o Lexer e exibe os
 
 ## 9. Construção
 
-O Maven configura Java Release 21 e gera `target/anatomics-1.0-SNAPSHOT.jar`, cujo manifesto aponta para `anatomics.Main`. O comando `mvn clean package` compila, testa e empacota a aplicação.
+O Maven configura Java Release 21 e gera `target/anatomics-1.2.0.jar`, cujo manifesto aponta para `anatomics.Main`. O comando `mvn clean package` compila, testa e empacota a aplicação.

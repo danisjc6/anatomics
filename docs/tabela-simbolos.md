@@ -168,7 +168,7 @@ Para executar:
 
     mvn clean package
 
-    java -jar target/anatomics-1.0-SNAPSHOT.jar \
+    java -jar target/anatomics-1.2.0.jar \
         exemplos/tabela_simbolos.anat
 
 Resultado observado:
@@ -227,3 +227,39 @@ de análise semântica.
 - Implementação de uma representação intermediária.
 - Geração de código-alvo.
 - Avaliação de técnicas de otimização.
+
+
+## Integração com a Árvore Sintática Abstrata
+
+A implementação da AST ampliou a integração entre
+o analisador sintático e a tabela de símbolos.
+
+Cada objeto Block da AST está associado ao objeto
+Scope correspondente.
+
+O Parser mantém essa associação utilizando:
+
+    Map<Block, Scope> blockScopes
+
+A implementação utiliza IdentityHashMap para distinguir
+os blocos pela identidade dos objetos.
+
+A consulta pode ser realizada pelos métodos:
+
+    parser.getScope(block)
+    parser.getBlockScopes()
+
+Essa associação permitirá que o futuro analisador
+semântico identifique o contexto de cada bloco e
+realize consultas aos símbolos visíveis em seu escopo.
+
+A AST permanece independente da tabela de símbolos,
+evitando duplicação de informações e dependências
+diretas entre seus nós e os objetos Scope.
+
+As declarações duplicadas são preservadas na AST,
+enquanto a tabela de símbolos mantém a primeira
+declaração registrada no respectivo escopo.
+
+Mais informações estão disponíveis na documentação
+da [Árvore Sintática Abstrata](ast.md).
